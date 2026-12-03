@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="dark">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>FubonE01 冰火圖現貨力道圖（分類散佈圖）</title>
+	<link rel="stylesheet" href="css/ice.css?v=20261203a" />
+</head>
+<body>
+	<header class="topbar">
+		<div class="topbar-left">
+			<h1 class="brand-title">冰火圖現貨力道圖</h1>
+			<span id="modeBadge" class="mode-badge">載入中...</span>
+			<span id="lastUpdateText" class="last-update-text">資料時間：-- ｜ 更新時間：--</span>
+		</div>
+		<div class="topbar-controls">
+			<div class="basis-switch" role="group" aria-label="漲跌幅基準切換">
+				<button type="button" class="basis-btn active" data-basis="open" aria-pressed="true" title="以今日開盤價為基準，觀察開高走低／開低走高">今日開盤價</button>
+				<button type="button" class="basis-btn" data-basis="prevClose" aria-pressed="false" title="以昨日收盤價為基準，對應報價漲跌幅%">昨日收盤價</button>
+			</div>
+			<span id="countdownText" class="countdown-text">60 秒後更新</span>
+			<button id="backToLiveBtn" type="button" class="btn btn-primary" hidden>回到即時</button>
+			<button id="refreshNowBtn" type="button" class="btn btn-secondary">立即更新</button>
+			<button id="resetLayoutBtn" type="button" class="btn btn-secondary" title="將所有圖表恢復到原始預設位置與大小">還原預設版面</button>
+			<button id="themeToggleBtn" type="button" class="btn btn-secondary">切換日間模式</button>
+		</div>
+	</header>
+
+	<section id="replayBar" class="replay-bar" aria-label="歷史分鐘回放滑桿">
+		<span class="replay-label">盤中回放：</span>
+		<span id="replayStartTime" class="replay-edge-time">--:--</span>
+		<input
+			id="timeSlider"
+			type="range"
+			class="time-slider"
+			min="0"
+			max="0"
+			value="0"
+			step="1"
+			disabled
+			aria-label="選擇當日歷史分鐘"
+		/>
+		<span id="replayEndTime" class="replay-edge-time">--:--</span>
+		<span id="replayCurrentTime" class="replay-current-time">--:--</span>
+		<span id="replayHint" class="replay-hint">拖動滑桿檢視歷史快照，滑鼠移開 60 秒後自動回到即時</span>
+	</section>
+
+	<div id="statusBanner" class="status-banner" hidden></div>
+
+	<div id="layoutLiveRegion" class="visually-hidden" aria-live="polite"></div>
+
+	<main id="scatterGrid" class="scatter-grid">
+		<section class="scatter-card" data-chart-id="電子" data-chart-title="電子類股" aria-label="電子類股分類散佈圖">
+			<div class="card-header">
+				<div class="card-title-group">
+					<button type="button" class="chart-drag-handle" hidden aria-label="拖曳移動電子類股圖表，聚焦後可用方向鍵微調位置" title="拖曳移動卡片（聚焦後可用方向鍵微調）">
+						<span class="drag-grip" aria-hidden="true">⋮⋮</span>
+					</button>
+					<h2 class="card-title">電子</h2>
+					<span class="card-subtitle">權重 Rank 1–60（前 10 紅框標示）</span>
+				</div>
+				<div id="statsElec" class="card-stats">--</div>
+			</div>
+			<div id="chartElec" class="chart-canvas"></div>
+			<div class="stock-table-wrap">
+				<table class="stock-table" data-category="電子">
+					<thead>
+						<tr>
+							<th class="col-rank sortable is-sorted" data-sort="rank" title="點擊依權重排名雙向排序">權重<br />排名 <span class="sort-indicator">▲</span></th>
+							<th class="col-code sortable" data-sort="code" title="點擊依股票代號雙向排序">股票<br />代號 <span class="sort-indicator">⇅</span></th>
+							<th class="col-name sortable" data-sort="name" title="點擊依股票名稱雙向排序">股票<br />名稱 <span class="sort-indicator">⇅</span></th>
+							<th class="col-pct sortable" data-sort="pct" title="點擊依漲跌百分比雙向排序">漲跌<br />百分比 <span class="sort-indicator">⇅</span></th>
+							<th class="col-inout sortable" data-sort="inRatio" title="點擊依內盤百分比雙向排序">內外盤比 <span class="sort-indicator">⇅</span></th>
+						</tr>
+					</thead>
+					<tbody id="tableBodyElec"></tbody>
+				</table>
+			</div>
+			<div class="chart-resize-handle chart-resize-e" data-resize-dir="e" aria-hidden="true" title="左右拖曳調整寬度"></div>
+			<div class="chart-resize-handle chart-resize-s" data-resize-dir="s" aria-hidden="true" title="上下拖曳調整高度"></div>
+			<button type="button" class="chart-resize-handle chart-resize-se" data-resize-dir="se" aria-label="縮放電子類股圖表尺寸，聚焦後可用方向鍵調整大小" title="拖曳調整圖表尺寸（聚焦後可用方向鍵調整）"></button>
+		</section>
+
+		<section class="scatter-card" data-chart-id="金融" data-chart-title="金融類股" aria-label="金融類股分類散佈圖">
+			<div class="card-header">
+				<div class="card-title-group">
+					<button type="button" class="chart-drag-handle" hidden aria-label="拖曳移動金融類股圖表，聚焦後可用方向鍵微調位置" title="拖曳移動卡片（聚焦後可用方向鍵微調）">
+						<span class="drag-grip" aria-hidden="true">⋮⋮</span>
+					</button>
+					<h2 class="card-title">金融</h2>
+					<span class="card-subtitle">權重 Rank 1–30（前 5 紅框標示）</span>
+				</div>
+				<div id="statsFin" class="card-stats">--</div>
+			</div>
+			<div id="chartFin" class="chart-canvas"></div>
+			<div class="stock-table-wrap">
+				<table class="stock-table" data-category="金融">
+					<thead>
+						<tr>
+							<th class="col-rank sortable is-sorted" data-sort="rank" title="點擊依權重排名雙向排序">權重<br />排名 <span class="sort-indicator">▲</span></th>
+							<th class="col-code sortable" data-sort="code" title="點擊依股票代號雙向排序">股票<br />代號 <span class="sort-indicator">⇅</span></th>
+							<th class="col-name sortable" data-sort="name" title="點擊依股票名稱雙向排序">股票<br />名稱 <span class="sort-indicator">⇅</span></th>
+							<th class="col-pct sortable" data-sort="pct" title="點擊依漲跌百分比雙向排序">漲跌<br />百分比 <span class="sort-indicator">⇅</span></th>
+							<th class="col-inout sortable" data-sort="inRatio" title="點擊依內盤百分比雙向排序">內外盤比 <span class="sort-indicator">⇅</span></th>
+						</tr>
+					</thead>
+					<tbody id="tableBodyFin"></tbody>
+				</table>
+			</div>
+			<div class="chart-resize-handle chart-resize-e" data-resize-dir="e" aria-hidden="true" title="左右拖曳調整寬度"></div>
+			<div class="chart-resize-handle chart-resize-s" data-resize-dir="s" aria-hidden="true" title="上下拖曳調整高度"></div>
+			<button type="button" class="chart-resize-handle chart-resize-se" data-resize-dir="se" aria-label="縮放金融類股圖表尺寸，聚焦後可用方向鍵調整大小" title="拖曳調整圖表尺寸（聚焦後可用方向鍵調整）"></button>
+		</section>
+
+		<section class="scatter-card" data-chart-id="傳產" data-chart-title="傳產類股" aria-label="傳產類股分類散佈圖">
+			<div class="card-header">
+				<div class="card-title-group">
+					<button type="button" class="chart-drag-handle" hidden aria-label="拖曳移動傳產類股圖表，聚焦後可用方向鍵微調位置" title="拖曳移動卡片（聚焦後可用方向鍵微調）">
+						<span class="drag-grip" aria-hidden="true">⋮⋮</span>
+					</button>
+					<h2 class="card-title">傳產</h2>
+					<span class="card-subtitle">權重 Rank 1–30（前 5 紅框標示）</span>
+				</div>
+				<div id="statsTrad" class="card-stats">--</div>
+			</div>
+			<div id="chartTrad" class="chart-canvas"></div>
+			<div class="stock-table-wrap">
+				<table class="stock-table" data-category="傳產">
+					<thead>
+						<tr>
+							<th class="col-rank sortable is-sorted" data-sort="rank" title="點擊依權重排名雙向排序">權重<br />排名 <span class="sort-indicator">▲</span></th>
+							<th class="col-code sortable" data-sort="code" title="點擊依股票代號雙向排序">股票<br />代號 <span class="sort-indicator">⇅</span></th>
+							<th class="col-name sortable" data-sort="name" title="點擊依股票名稱雙向排序">股票<br />名稱 <span class="sort-indicator">⇅</span></th>
+							<th class="col-pct sortable" data-sort="pct" title="點擊依漲跌百分比雙向排序">漲跌<br />百分比 <span class="sort-indicator">⇅</span></th>
+							<th class="col-inout sortable" data-sort="inRatio" title="點擊依內盤百分比雙向排序">內外盤比 <span class="sort-indicator">⇅</span></th>
+						</tr>
+					</thead>
+					<tbody id="tableBodyTrad"></tbody>
+				</table>
+			</div>
+			<div class="chart-resize-handle chart-resize-e" data-resize-dir="e" aria-hidden="true" title="左右拖曳調整寬度"></div>
+			<div class="chart-resize-handle chart-resize-s" data-resize-dir="s" aria-hidden="true" title="上下拖曳調整高度"></div>
+			<button type="button" class="chart-resize-handle chart-resize-se" data-resize-dir="se" aria-label="縮放傳產類股圖表尺寸，聚焦後可用方向鍵調整大小" title="拖曳調整圖表尺寸（聚焦後可用方向鍵調整）"></button>
+		</section>
+	</main>
+
+	<footer class="page-footer">
+		<a
+			href="https://www.taifex.com.tw/cht/2/weightedPropertion"
+			target="_blank"
+			rel="noopener noreferrer"
+			class="footer-link"
+		>臺灣證券交易所發行量加權股價指數成分股暨市值比重</a>
+	</footer>
+
+	<script src="js/echarts.min.js"></script>
+	<script src="js/supabase_config.js?v=20261125a"></script>
+	<script src="js/ice.js?v=20261203a"></script>
+</body>
+</html>

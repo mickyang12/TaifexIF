@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="dark">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>FubonE01 冰火圖／現貨力道圖 即時監控</title>
+	<link rel="stylesheet" href="css/style.css?v=20261203a" />
+</head>
+<body>
+	<header class="topbar">
+		<div class="topbar-left">
+			<h1 class="brand-title">FubonE01 冰火圖即時監控</h1>
+			<span id="statusBadge" class="status-badge">載入中...</span>
+		</div>
+		<div class="topbar-controls">
+			<div class="symbol-tabs" role="group" aria-label="期貨商品切換">
+				<button type="button" class="symbol-btn active" data-symbol="FITX*1">台指期 (FITX*1)</button>
+				<button type="button" class="symbol-btn" data-symbol="FIMTX*1">小型台指 (FIMTX*1)</button>
+				<button type="button" class="symbol-btn" data-symbol="FITM*1">微型台指 (FITM*1)</button>
+			</div>
+			<label class="ctrl-label" for="tradeDateSelect">交易日：</label>
+			<select id="tradeDateSelect" class="ctrl-input" title="選擇資料庫已有資料的交易日期"></select>
+			<input id="tradeDateInput" type="date" class="ctrl-input" title="手動指定查詢日期" />
+			<span id="countdownText" class="countdown-text">60 秒後更新</span>
+			<button id="refreshBtn" type="button" class="btn btn-primary">立即更新</button>
+			<button id="resetLayoutBtn" type="button" class="btn btn-secondary" title="將所有圖表恢復到原始預設位置與大小">還原預設版面</button>
+			<button id="themeToggleBtn" type="button" class="btn btn-secondary">切換日間模式</button>
+		</div>
+	</header>
+
+	<section class="kpi-strip" aria-label="最新盤中即時數據摘要">
+		<div class="kpi-card">
+			<div id="kpiPriceLabel" class="kpi-label">台指期近月</div>
+			<div id="kpiTxPrice" class="kpi-value">--</div>
+			<div id="kpiTxDiff" class="kpi-sub">昨收：--</div>
+		</div>
+		<div class="kpi-card">
+			<div class="kpi-label">口差</div>
+			<div id="kpiVolumeDiff" class="kpi-value">--</div>
+			<div id="kpiLatestTime" class="kpi-sub">時間：--</div>
+		</div>
+		<div class="kpi-card">
+			<div class="kpi-label">成交筆差</div>
+			<div id="kpiTickDiff" class="kpi-value">--</div>
+			<div id="kpiRecordCount" class="kpi-sub">筆數：0</div>
+		</div>
+		<div class="kpi-card">
+			<div class="kpi-label">散戶</div>
+			<div id="kpiRetailDiff" class="kpi-value">--</div>
+			<div class="kpi-sub">正紅 / 負綠</div>
+		</div>
+		<div class="kpi-card">
+			<div class="kpi-label">恐慌指數 VIX</div>
+			<div id="kpiVix" class="kpi-value">--</div>
+			<div id="kpiTseIndex" class="kpi-sub">加權：--</div>
+		</div>
+	</section>
+
+	<div id="errorBanner" class="error-banner" hidden></div>
+
+	<div id="layoutLiveRegion" class="visually-hidden" aria-live="polite"></div>
+
+	<main id="chartsGrid" class="charts-grid">
+		<section class="chart-card" data-chart-id="chartVolumeDiff" data-chart-title="口差">
+			<div class="chart-card-toolbar" hidden>
+				<button type="button" class="chart-drag-handle" aria-label="拖曳移動口差圖表，聚焦後可用方向鍵微調位置" title="拖曳移動圖表（聚焦後可用方向鍵微調）">
+					<span class="drag-grip" aria-hidden="true">⋮⋮</span>
+					<span class="chart-drag-title">口差</span>
+				</button>
+				<span class="chart-size-hint" aria-hidden="true">拖曳移動 / 拉動邊角縮放</span>
+			</div>
+			<div id="chartVolumeDiff" class="chart-box"></div>
+			<div class="chart-resize-handle chart-resize-e" data-resize-dir="e" aria-hidden="true" title="左右拖曳調整寬度"></div>
+			<div class="chart-resize-handle chart-resize-s" data-resize-dir="s" aria-hidden="true" title="上下拖曳調整高度"></div>
+			<button type="button" class="chart-resize-handle chart-resize-se" data-resize-dir="se" aria-label="縮放口差圖表尺寸，聚焦後可用方向鍵調整大小" title="拖曳調整圖表尺寸（聚焦後可用方向鍵調整）"></button>
+		</section>
+		<section class="chart-card" data-chart-id="chartTickDiff" data-chart-title="成交筆差">
+			<div class="chart-card-toolbar" hidden>
+				<button type="button" class="chart-drag-handle" aria-label="拖曳移動成交筆差圖表，聚焦後可用方向鍵微調位置" title="拖曳移動圖表（聚焦後可用方向鍵微調）">
+					<span class="drag-grip" aria-hidden="true">⋮⋮</span>
+					<span class="chart-drag-title">成交筆差</span>
+				</button>
+				<span class="chart-size-hint" aria-hidden="true">拖曳移動 / 拉動邊角縮放</span>
+			</div>
+			<div id="chartTickDiff" class="chart-box"></div>
+			<div class="chart-resize-handle chart-resize-e" data-resize-dir="e" aria-hidden="true" title="左右拖曳調整寬度"></div>
+			<div class="chart-resize-handle chart-resize-s" data-resize-dir="s" aria-hidden="true" title="上下拖曳調整高度"></div>
+			<button type="button" class="chart-resize-handle chart-resize-se" data-resize-dir="se" aria-label="縮放成交筆差圖表尺寸，聚焦後可用方向鍵調整大小" title="拖曳調整圖表尺寸（聚焦後可用方向鍵調整）"></button>
+		</section>
+		<section class="chart-card" data-chart-id="chartRetailDiff" data-chart-title="散戶">
+			<div class="chart-card-toolbar" hidden>
+				<button type="button" class="chart-drag-handle" aria-label="拖曳移動散戶圖表，聚焦後可用方向鍵微調位置" title="拖曳移動圖表（聚焦後可用方向鍵微調）">
+					<span class="drag-grip" aria-hidden="true">⋮⋮</span>
+					<span class="chart-drag-title">散戶</span>
+				</button>
+				<span class="chart-size-hint" aria-hidden="true">拖曳移動 / 拉動邊角縮放</span>
+			</div>
+			<div id="chartRetailDiff" class="chart-box"></div>
+			<div class="chart-resize-handle chart-resize-e" data-resize-dir="e" aria-hidden="true" title="左右拖曳調整寬度"></div>
+			<div class="chart-resize-handle chart-resize-s" data-resize-dir="s" aria-hidden="true" title="上下拖曳調整高度"></div>
+			<button type="button" class="chart-resize-handle chart-resize-se" data-resize-dir="se" aria-label="縮放散戶圖表尺寸，聚焦後可用方向鍵調整大小" title="拖曳調整圖表尺寸（聚焦後可用方向鍵調整）"></button>
+		</section>
+		<section class="chart-card" data-chart-id="chartInOutA" data-chart-title="內外盤差 A">
+			<div class="chart-card-toolbar" hidden>
+				<button type="button" class="chart-drag-handle" aria-label="拖曳移動內外盤差 A 圖表，聚焦後可用方向鍵微調位置" title="拖曳移動圖表（聚焦後可用方向鍵微調）">
+					<span class="drag-grip" aria-hidden="true">⋮⋮</span>
+					<span class="chart-drag-title">內外盤差 A</span>
+				</button>
+				<span class="chart-size-hint" aria-hidden="true">拖曳移動 / 拉動邊角縮放</span>
+			</div>
+			<div id="chartInOutA" class="chart-box"></div>
+			<div class="chart-resize-handle chart-resize-e" data-resize-dir="e" aria-hidden="true" title="左右拖曳調整寬度"></div>
+			<div class="chart-resize-handle chart-resize-s" data-resize-dir="s" aria-hidden="true" title="上下拖曳調整高度"></div>
+			<button type="button" class="chart-resize-handle chart-resize-se" data-resize-dir="se" aria-label="縮放內外盤差 A 圖表尺寸，聚焦後可用方向鍵調整大小" title="拖曳調整圖表尺寸（聚焦後可用方向鍵調整）"></button>
+		</section>
+		<section class="chart-card" data-chart-id="chartInOutB" data-chart-title="內外盤差 B">
+			<div class="chart-card-toolbar" hidden>
+				<button type="button" class="chart-drag-handle" aria-label="拖曳移動內外盤差 B 圖表，聚焦後可用方向鍵微調位置" title="拖曳移動圖表（聚焦後可用方向鍵微調）">
+					<span class="drag-grip" aria-hidden="true">⋮⋮</span>
+					<span class="chart-drag-title">內外盤差 B</span>
+				</button>
+				<span class="chart-size-hint" aria-hidden="true">拖曳移動 / 拉動邊角縮放</span>
+			</div>
+			<div id="chartInOutB" class="chart-box"></div>
+			<div class="chart-resize-handle chart-resize-e" data-resize-dir="e" aria-hidden="true" title="左右拖曳調整寬度"></div>
+			<div class="chart-resize-handle chart-resize-s" data-resize-dir="s" aria-hidden="true" title="上下拖曳調整高度"></div>
+			<button type="button" class="chart-resize-handle chart-resize-se" data-resize-dir="se" aria-label="縮放內外盤差 B 圖表尺寸，聚焦後可用方向鍵調整大小" title="拖曳調整圖表尺寸（聚焦後可用方向鍵調整）"></button>
+		</section>
+		<section class="chart-card" data-chart-id="chartTxSpread" data-chart-title="台指價差">
+			<div class="chart-card-toolbar" hidden>
+				<button type="button" class="chart-drag-handle" aria-label="拖曳移動台指價差圖表，聚焦後可用方向鍵微調位置" title="拖曳移動圖表（聚焦後可用方向鍵微調）">
+					<span class="drag-grip" aria-hidden="true">⋮⋮</span>
+					<span class="chart-drag-title">台指價差</span>
+				</button>
+				<span class="chart-size-hint" aria-hidden="true">拖曳移動 / 拉動邊角縮放</span>
+			</div>
+			<div id="chartTxSpread" class="chart-box"></div>
+			<div class="chart-resize-handle chart-resize-e" data-resize-dir="e" aria-hidden="true" title="左右拖曳調整寬度"></div>
+			<div class="chart-resize-handle chart-resize-s" data-resize-dir="s" aria-hidden="true" title="上下拖曳調整高度"></div>
+			<button type="button" class="chart-resize-handle chart-resize-se" data-resize-dir="se" aria-label="縮放台指價差圖表尺寸，聚焦後可用方向鍵調整大小" title="拖曳調整圖表尺寸（聚焦後可用方向鍵調整）"></button>
+		</section>
+	</main>
+
+	<script src="js/echarts.min.js"></script>
+	<script src="js/supabase_config.js?v=20261125a"></script>
+	<script src="js/app.js?v=20261203a"></script>
+</body>
+</html>
